@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>WB Review Analyzer</title>
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif; background: #f5f4f0; color: #1a1a18; min-height: 100vh; }
+  .container { max-width: 800px; margin: 0 auto; padding: 2rem 1rem; }
+  h1 { font-size: 22px; font-weight: 500; margin-bottom: 4px; }
+  .subtitle { font-size: 14px; color: #888; margin-bottom: 1.5rem; }
+
+  .card { background: #fff; border-radius: 12px; padding: 1.25rem; margin-bottom: 1rem; border: 1px solid #eee; }
+  .card-title { font-size: 11px; font-weight: 500; color: #aaa; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px; }
+
+  label { display: block; font-size: 13px; color: #666; margin-bottom: 4px; }
+  input[type=text], input[type=password] { width: 100%; height: 40px; padding: 0 14px; font-size: 14px; border: 1px solid #ddd; border-radius: 8px; background: #fff; outline: none; margin-bottom: 12px; }
+  input:focus { border-color: #534AB7; box-shadow: 0 0 0 3px rgba(83,74,183,0.1); }
+  .input-hint { font-size: 12px; color: #aaa; margin-top: -8px; margin-bottom: 12px; line-height: 1.5; }
+  .input-row { display: flex; gap: 8px; }
+  .input-row input { margin-bottom: 0; }
+
+  .btn { height: 40px; padding: 0 18px; font-size: 14px; font-weight: 500; border: 1px solid #ddd; border-radius: 8px; background: #fff; cursor: pointer; white-space: nowrap; }
+  .btn:hover { background: #f0f0f0; }
+  .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-primary { background: #534AB7; color: #fff; border-color: #534AB7; width: 100%; margin-top: 4px; }
+  .btn-primary:hover:not(:disabled) { background: #3C3489; }
+  .btn-sm { height: 32px; padding: 0 12px; font-size: 12px; }
+
+  .status { font-size: 13px; color: #888; margin-bottom: 1rem; min-height: 18px; display: flex; align-items: center; gap: 6px; }
+  .spinner { width: 14px; height: 14px; border: 2px solid #ddd; border-top-color: #534AB7; border-radius: 50%; animation: spin 0.7s linear infinite; flex-shrink: 0; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .progress { height: 3px; background: #e8e8e8; border-radius: 2px; margin-bottom: 1rem; overflow: hidden; display: none; }
+  .progress-fill { height: 100%; background: #534AB7; border-radius: 2px; transition: width 0.3s; }
+
+  .section-title { font-size: 11px; font-weight: 500; color: #aaa; text-transform: uppercase; letter-spacing: 0.6px; margin-bottom: 12px; }
+  .stats-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; }
+  .stat { background: #f7f6f2; border-radius: 8px; padding: 12px; }
+  .stat-label { font-size: 12px; color: #888; margin-bottom: 4px; }
+  .stat-value { font-size: 22px; font-weight: 500; }
+  .c-green{color:#3B6D11} .c-amber{color:#BA7517} .c-red{color:#A32D2D} .c-gray{color:#444}
+
+  .bar-row { margin-bottom: 8px; }
+  .bar-meta { display: flex; justify-content: space-between; font-size: 12px; color: #888; margin-bottom: 3px; }
+  .bar-track { height: 7px; background: #f0f0f0; border-radius: 4px; overflow: hidden; }
+  .bar-fill { height: 100%; border-radius: 4px; }
+  .b5{background:#3B6D11}.b4{background:#639922}.b3{background:#BA7517}.b2{background:#D85A30}.b1{background:#A32D2D}
+
+  .suspicious { background: #FFF4EC; border: 1px solid #F0997B; border-radius: 8px; padding: 10px 14px; margin-bottom: 1rem; font-size: 13px; color: #4A1B0C; display: none; }
+  .suspicious-title { font-weight: 500; margin-bottom: 4px; }
+
+  .ai-verdict { margin-bottom: 6px; font-size: 15px; font-weight: 500; }
+  .ai-body { font-size: 13px; line-height: 1.7; white-space: pre-wrap; color: #333; }
+  .ai-model { font-size: 11px; color: #bbb; margin-top: 8px; }
+
+  .filter-row { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+  .filter-btn { font-size: 12px; padding: 4px 12px; border: 1px solid #ddd; border-radius: 999px; background: transparent; color: #666; cursor: pointer; }
+  .filter-btn.active { border-color: #534AB7; color: #534AB7; background: #EEEDFE; }
+
+  .review { border-top: 1px solid #f0f0f0; padding: 10px 0; }
+  .review:first-child { border-top: none; }
+  .review-meta { display: flex; align-items: center; gap: 8px; margin-bottom: 4px; }
+  .review-date { font-size: 11px; color: #bbb; }
+  .review-text { font-size: 13px; color: #333; line-height: 1.55; }
+  .no-text { font-size: 13px; color: #bbb; font-style: italic; }
+  .hidden { display: none !important; }
+
+  .toggle-link { font-size: 12px; color: #534AB7; cursor: pointer; text-decoration: underline; background: none; border: none; padding: 0; }
+  .key-saved { font-size: 12px; color: #3B6D11; margin-left: 8px; }
+</style>
+</head>
+<body>
+<div class="container">
+  <h1>Анализатор отзывов WB</h1>
+  <p class="subtitle">Честный анализ негативных отзывов с помощью ИИ</p>
+
+  <div class="card">
+    <div class="card-title">Настройки</div>
+
+    <label>OpenRouter API ключ</label>
+    <div class="input-row" style="margin-bottom:4px">
+      <input type="password" id="api-key" placeholder="sk-or-v1-..." />
+      <button class="btn btn-sm" onclick="saveKey()">Сохранить</button>
+    </div>
+    <div class="input-hint">
+      Получи бесплатно на <a href="https://openrouter.ai/keys" target="_blank">openrouter.ai/keys</a>
+      <span class="key-saved hidden" id="key-saved">✓ сохранён</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Товар</div>
+
+    <label>Артикул WB</label>
+    <input type="text" id="article" placeholder="например: 40649512" />
+
+    <label>Root ID
+      <button class="toggle-link" style="margin-left:6px" onclick="toggleRootHint()">как найти?</button>
+    </label>
+    <input type="text" id="root_id" placeholder="например: 30492365" />
+    <div class="input-hint hidden" id="root-hint">
+      Открой страницу товара на WB → F12 → Network → в поиске напечатай <b>detail</b> → кликни на запрос → вкладка <b>Response</b> → найди поле <b>"root"</b> (второе сверху)
+    </div>
+
+    <button class="btn btn-primary" id="btn" onclick="run()">Анализировать</button>
+  </div>
+
+  <div class="progress" id="progress"><div class="progress-fill" id="pfill" style="width:0%"></div></div>
+  <div class="status" id="status"></div>
+
+  <div id="suspicious" class="suspicious">
+    <div class="suspicious-title">⚠ Подозрительный рейтинг</div>
+    <div id="suspicious-list"></div>
+  </div>
+
+  <div class="card hidden" id="stats-section">
+    <div class="section-title">Статистика</div>
+    <div class="stats-grid" id="stats-grid"></div>
+    <div style="font-size:12px;color:#bbb;margin-top:10px;">⚠ Данные частичные — публичный API WB возвращает случайную выборку отзывов, не все. Анализ основан на доступных данных.</div>
+  </div>
+  <div class="card hidden" id="dist-section">
+    <div class="section-title">Распределение оценок</div>
+    <div id="bars"></div>
+  </div>
+  <div class="card hidden" id="ai-section">
+    <div class="section-title">Вердикт ИИ</div>
+    <div id="ai-content"><div class="status"><div class="spinner"></div>Анализируем...</div></div>
+  </div>
+  <div class="card hidden" id="reviews-section">
+    <div class="section-title">Отзывы</div>
+    <div class="filter-row" id="filter-row"></div>
+    <div id="reviews-list"></div>
+    <div id="load-more"></div>
+  </div>
+</div>
+
+<script>
+const API = 'http://localhost:8765';
+let allReviews = [], currentFilter = 'all', displayCount = 15;
+
+// Load saved key
+window.onload = () => {
+  const saved = localStorage.getItem('or_api_key');
+  if (saved) {
+    document.getElementById('api-key').value = saved;
+    document.getElementById('key-saved').classList.remove('hidden');
+  }
+};
+
+function saveKey() {
+  const key = document.getElementById('api-key').value.trim();
+  if (key) {
+    localStorage.setItem('or_api_key', key);
+    document.getElementById('key-saved').classList.remove('hidden');
+  }
+}
+
+function toggleRootHint() {
+  document.getElementById('root-hint').classList.toggle('hidden');
+}
+
+function setStatus(msg, spin) {
+  document.getElementById('status').innerHTML = spin ? `<div class="spinner"></div>${msg}` : msg;
+}
+function setProgress(pct) {
+  document.getElementById('progress').style.display = 'block';
+  document.getElementById('pfill').style.width = pct + '%';
+}
+function hideSections() {
+  ['stats-section','dist-section','ai-section','reviews-section'].forEach(id =>
+    document.getElementById(id).classList.add('hidden'));
+  document.getElementById('suspicious').style.display = 'none';
+}
+
+async function run() {
+  const article = document.getElementById('article').value.trim();
+  const root_id = document.getElementById('root_id').value.trim();
+  const api_key = document.getElementById('api-key').value.trim();
+
+  if (!article) { setStatus('Введите артикул'); return; }
+  if (!root_id) { setStatus('Введите Root ID'); return; }
+  if (!api_key) { setStatus('Введите OpenRouter API ключ'); return; }
+
+  document.getElementById('btn').disabled = true;
+  document.getElementById('ai-content').innerHTML = '<div class="status"><div class="spinner"></div>Анализируем...</div>';
+  hideSections();
+  allReviews = []; currentFilter = 'all'; displayCount = 15;
+
+  setProgress(20);
+  setStatus('Загружаем отзывы...', true);
+
+  try {
+    const r = await fetch(`${API}/analyze?article=${article}&root_id=${root_id}`);
+    const data = await r.json();
+    if (data.error) { setStatus('Ошибка: ' + data.error); document.getElementById('btn').disabled = false; return; }
+
+    allReviews = data.reviews;
+    setProgress(60);
+    renderStats(data); renderBars(data); renderSuspicious(data.suspicious);
+    ['stats-section','dist-section','ai-section','reviews-section'].forEach(id =>
+      document.getElementById(id).classList.remove('hidden'));
+    renderFilters(data); renderReviews();
+
+    setStatus('Запрашиваем ИИ-анализ...', true);
+    setProgress(80);
+
+    const vr = await fetch(`${API}/verdict?article=${article}&root_id=${root_id}&api_key=${encodeURIComponent(api_key)}`);
+    const vdata = await vr.json();
+    setProgress(100);
+    setStatus('');
+
+    if (vdata.error) {
+      document.getElementById('ai-content').innerHTML = `<span style="color:#A32D2D">Ошибка: ${vdata.error}</span>`;
+    } else {
+      renderVerdict(vdata.verdict, vdata.model);
+    }
+    setTimeout(() => document.getElementById('progress').style.display = 'none', 800);
+  } catch(e) {
+    setStatus('Нет соединения с сервером. Убедитесь что app.py запущен.');
+  }
+  document.getElementById('btn').disabled = false;
+}
+
+function renderStats(data) {
+  const avgCls = data.avg >= 4.5 && data.suspicious.length ? 'c-amber' : data.avg < 3.5 ? 'c-red' : 'c-green';
+  const ones = data.distribution['1'] || 0;
+  document.getElementById('stats-grid').innerHTML = `
+    <div class="stat"><div class="stat-label">Отзывов</div><div class="stat-value c-gray">${data.total}</div></div>
+    <div class="stat"><div class="stat-label">Средний рейтинг</div><div class="stat-value ${avgCls}">${data.avg.toFixed(1)}</div></div>
+    <div class="stat"><div class="stat-label">Оценок 1★</div><div class="stat-value ${ones/data.total>0.05?'c-red':'c-green'}">${ones} (${(ones/data.total*100).toFixed(0)}%)</div></div>
+    <div class="stat"><div class="stat-label">С текстом</div><div class="stat-value c-gray">${data.with_text_pct}%</div></div>`;
+}
+function renderBars(data) {
+  const counts = [5,4,3,2,1].map(s => data.distribution[s] || 0);
+  const mx = Math.max(...counts, 1);
+  document.getElementById('bars').innerHTML = [5,4,3,2,1].map((s,i) => `
+    <div class="bar-row">
+      <div class="bar-meta"><span>${s}★</span><span>${counts[i]} (${(counts[i]/data.total*100).toFixed(0)}%)</span></div>
+      <div class="bar-track"><div class="bar-fill b${s}" style="width:${(counts[i]/mx*100).toFixed(1)}%"></div></div>
+    </div>`).join('');
+}
+function renderSuspicious(flags) {
+  const el = document.getElementById('suspicious');
+  if (!flags?.length) { el.style.display='none'; return; }
+  el.style.display = 'block';
+  document.getElementById('suspicious-list').innerHTML = flags.map(f=>`<div>• ${f}</div>`).join('');
+}
+function renderVerdict(text, model) {
+  const vLine = text.match(/ВЕРДИКТ:\s*(.+)/i);
+  const vLabel = vLine ? vLine[1].trim() : '';
+  const cls = vLabel.includes('НЕ ДОВЕР') ? 'c-red' : vLabel.includes('ОСТОРОЖН') ? 'c-amber' : 'c-green';
+  const icon = vLabel.includes('НЕ ДОВЕР') ? '✕' : vLabel.includes('ОСТОРОЖН') ? '!' : '✓';
+  document.getElementById('ai-content').innerHTML = `
+    <div class="ai-verdict ${cls}">${icon} ${vLabel}</div>
+    <div class="ai-body">${text.replace(/ВЕРДИКТ:.+\n?/,'').trim()}</div>
+    ${model ? `<div class="ai-model">Модель: ${model}</div>` : ''}`;
+}
+function renderFilters(data) {
+  document.getElementById('filter-row').innerHTML =
+    `<button class="filter-btn active" id="f-all" onclick="setFilter('all')">Все (${data.total})</button>` +
+    [1,2,3,4,5].map(s=>`<button class="filter-btn" id="f-${s}" onclick="setFilter(${s})">${s}★ (${data.distribution[s]||0})</button>`).join('');
+}
+function setFilter(f) {
+  currentFilter=f; displayCount=15;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('f-'+f).classList.add('active');
+  renderReviews();
+}
+function renderReviews() {
+  const filtered = currentFilter==='all' ? allReviews : allReviews.filter(r=>r.stars===currentFilter);
+  document.getElementById('reviews-list').innerHTML = filtered.slice(0,displayCount).map(r => {
+    const starColor = r.stars>=4?'#3B6D11':r.stars<=2?'#A32D2D':'#BA7517';
+    const stars = '★'.repeat(r.stars)+'☆'.repeat(5-r.stars);
+    const textHtml = r.text.trim()
+      ? `<div class="review-text">${r.text.slice(0,300)}${r.text.length>300?'...':''}</div>`
+      : '<div class="no-text">Без текста</div>';
+    return `<div class="review">
+      <div class="review-meta">
+        <span style="font-size:12px;color:${starColor}">${stars}</span>
+        <span class="review-date">${r.date}</span>
+      </div>${textHtml}</div>`;
+  }).join('');
+  const rem = filtered.length - displayCount;
+  document.getElementById('load-more').innerHTML = rem>0
+    ? `<button class="btn" style="margin-top:10px" onclick="loadMore()">Показать ещё ${Math.min(rem,20)}</button>` : '';
+}
+function loadMore() { displayCount+=20; renderReviews(); }
+document.addEventListener('keydown', e => { if(e.key==='Enter' && e.target.id !== 'api-key') run(); });
+
+</script>
+</body>
+</html>
